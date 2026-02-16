@@ -1,225 +1,683 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Medicina & Esoterismo — Entre la ciencia y el misterio</title>
-  <meta name="description" content="Consulta híbrida: medicina basada en evidencia y simbolismo esotérico. Diagnóstico, terapia y ritual en diálogo para una salud integral." />
+  <title>Echoes of the Relay — Text RPG</title>
+  <meta name="description" content="A text-based RPG with multiple endings. Navigate the wasteland relay, make choices, and discover your fate." />
   <style>
     :root{
-      --bg:#0c0c0f;         /* fondo base */
-      --bg-soft:#121219;    /* paneles */
-      --text:#eae9f0;       /* texto principal */
-      --muted:#b7b5c2;      /* texto secundario */
-      --brand:#d6b36a;      /* dorado místico */
-      --brand-soft:#3a2b13; /* brillo suave */
-      --accent:#7a5cff;     /* acento sutil */
-      --ok:#4ade80;         /* verde para highlights */
-      --danger:#f87171;     /* rojo para énfasis */
+      --bg:#0b0c10;
+      --bg-soft:#12161d;
+      --panel:#171c24;
+      --text:#eef2f7;
+      --muted:#a8b1c0;
+      --accent:#7bdff2;
+      --accent-2:#f2c078;
+      --danger:#ff6b6b;
+      --success:#7ee787;
+      --shadow:0 20px 45px rgba(0,0,0,.35);
       --radius:18px;
-      --shadow:0 10px 35px rgba(0,0,0,.35);
-      --shadow-soft:0 8px 20px rgba(0,0,0,.25);
     }
 
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
     body{
-      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
-      background:
-        radial-gradient(1200px 600px at 80% -10%, rgba(214,179,106,.08), transparent 60%),
-        radial-gradient(900px 500px at -10% 20%, rgba(122,92,255,.08), transparent 60%),
-        var(--bg);
+      margin:0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:radial-gradient(800px 400px at 80% -20%, rgba(123,223,242,.12), transparent 60%), var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    header{
+      border-bottom:1px solid rgba(123,223,242,.15);
+      background:linear-gradient(180deg, rgba(11,12,16,.9), rgba(11,12,16,.6));
+      position:sticky;
+      top:0;
+      z-index:10;
+      backdrop-filter: blur(10px);
+    }
+
+    .container{
+      width:min(980px, 92vw);
+      margin:0 auto;
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:18px 0;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:700;
+      letter-spacing:.5px;
+    }
+
+    .brand span{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(123,223,242,.1);
+      border:1px solid rgba(123,223,242,.25);
+    }
+
+    .tagline{
+      color:var(--muted);
+      font-size:.9rem;
+    }
+
+    main{
+      padding:48px 0 64px;
+    }
+
+    .hero{
+      display:grid;
+      gap:24px;
+      grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+      align-items:center;
+    }
+
+    .hero h1{
+      font-size:clamp(2rem, 5vw, 3.2rem);
+      margin:0 0 12px;
+    }
+
+    .hero p{
+      color:var(--muted);
+      line-height:1.7;
+      margin:0 0 18px;
+    }
+
+    .name-card{
+      margin-top:18px;
+      display:grid;
+      gap:12px;
+    }
+
+    .name-card label{
+      font-size:.85rem;
+      text-transform:uppercase;
+      letter-spacing:.15em;
+      color:var(--accent-2);
+    }
+
+    .name-input{
+      border-radius:12px;
+      border:1px solid rgba(123,223,242,.3);
+      background:rgba(11,12,16,.8);
+      color:var(--text);
+      padding:12px 14px;
+      font-size:1rem;
+    }
+
+    .panel{
+      background:linear-gradient(180deg, rgba(23,28,36,.9), rgba(17,21,28,.8));
+      border:1px solid rgba(123,223,242,.18);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:24px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+      gap:12px;
+    }
+
+    .stat-card{
+      background:rgba(11,12,16,.65);
+      border:1px solid rgba(123,223,242,.12);
+      border-radius:14px;
+      padding:12px;
+      text-align:center;
+    }
+
+    .stat-card span{
+      display:block;
+      font-size:.75rem;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.1em;
+    }
+
+    .stat-card strong{
+      font-size:1.3rem;
+      color:var(--accent);
+    }
+
+    .story-panel{
+      margin-top:32px;
+      padding:28px;
+      border-radius:var(--radius);
+      background:var(--panel);
+      border:1px solid rgba(123,223,242,.2);
+    }
+
+    .story-title{
+      display:flex;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .chapter{
+      font-size:.85rem;
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      color:var(--accent-2);
+    }
+
+    .story-text{
+      font-size:1.05rem;
+      line-height:1.75;
       color:var(--text);
     }
 
-    /* --- Layout --- */
-    .container{max-width:1100px; margin:0 auto; padding:0 20px}
-
-    /* --- Topbar --- */
-    header{
-      position:sticky; top:0; z-index:50; backdrop-filter:saturate(180%) blur(10px);
-      background:linear-gradient(to bottom, rgba(12,12,15,.85), rgba(12,12,15,.35));
-      border-bottom:1px solid rgba(214,179,106,.15);
-    }
-    .nav{display:flex; align-items:center; justify-content:space-between; height:64px}
-    .brand{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--text)}
-    .logo{width:28px; height:28px; border-radius:50%; background:
-      radial-gradient(40% 40% at 65% 35%, var(--brand), transparent 55%),
-      radial-gradient(60% 60% at 35% 65%, #8f6f2e, transparent 60%),
-      #332510; box-shadow:inset 0 0 22px rgba(214,179,106,.35)}
-    .brand span{font-weight:700; letter-spacing:.3px}
-
-    nav a{color:var(--muted); text-decoration:none; margin-left:18px; font-size:.98rem}
-    nav a:hover{color:var(--text)}
-
-    /* --- Hero --- */
-    .hero{padding:96px 0 80px}
-    .hero-card{
-      background:linear-gradient(180deg, rgba(26,26,33,.65), rgba(26,26,33,.35));
-      border:1px solid rgba(214,179,106,.18);
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-      padding:42px; text-align:center;
-    }
-    .eyebrow{display:inline-block; font-size:.78rem; letter-spacing:.12em; color:var(--brand); text-transform:uppercase; margin-bottom:12px}
-    h1{margin:0 0 10px; font-size:clamp(2rem, 5vw, 3rem); line-height:1.08}
-    .sub{color:var(--muted); margin:0 auto 26px; max-width:48ch}
-
-    .cta{display:inline-block; padding:12px 18px; border-radius:14px; text-decoration:none; color:#111; font-weight:700; background:linear-gradient(180deg, var(--brand), #caa24e); box-shadow:0 6px 20px rgba(214,179,106,.35)}
-    .cta:hover{transform:translateY(-1px)}
-    .cta.secondary{background:transparent; color:var(--text); border:1px solid rgba(214,179,106,.35)}
-
-    .cta-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
-
-    /* --- Sections --- */
-    section{padding:64px 0}
-    .grid{display:grid; gap:22px}
-    @media(min-width:800px){.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
-    @media(min-width:800px){.grid.cols-2{grid-template-columns:repeat(2,1fr)}}
-
-    .card{
-      background:linear-gradient(180deg, rgba(26,26,33,.55), rgba(26,26,33,.25));
-      border:1px solid rgba(214,179,106,.12);
-      border-radius:var(--radius); padding:22px; box-shadow:var(--shadow-soft)
+    .choices{
+      display:grid;
+      gap:12px;
+      margin-top:20px;
     }
 
-    .kicker{color:var(--brand); font-size:.9rem; letter-spacing:.16em; text-transform:uppercase; margin-bottom:6px}
-    h2{margin:0 0 8px; font-size:clamp(1.6rem, 3.6vw, 2.2rem)}
-    p{color:var(--muted); line-height:1.7}
-    .list{margin:0; padding:0; list-style:none}
-    .list li{display:flex; gap:10px; align-items:flex-start; padding:8px 0}
-    .dot{width:10px; height:10px; border-radius:50%; background:var(--brand); margin-top:7px; flex:0 0 auto}
+    .choice-btn{
+      border:1px solid rgba(123,223,242,.3);
+      background:rgba(11,12,16,.8);
+      color:var(--text);
+      border-radius:14px;
+      padding:14px 16px;
+      text-align:left;
+      cursor:pointer;
+      transition:transform .15s ease, border-color .15s ease;
+      font-size:.98rem;
+    }
 
-    /* --- Footer --- */
-    footer{padding:36px 0 60px; border-top:1px solid rgba(214,179,106,.15); color:var(--muted)}
-    .foot{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
-    .small{font-size:.9rem}
+    .choice-btn:hover{
+      transform:translateY(-2px);
+      border-color:var(--accent);
+    }
 
-    /* --- Utilities --- */
-    .center{text-align:center}
-    .muted{color:var(--muted)}
-    .spacer{height:12px}
-    .pill{display:inline-block; font-size:.8rem; padding:6px 10px; border:1px solid rgba(214,179,106,.25); border-radius:999px; color:var(--muted)}
+    .choice-btn:disabled{
+      opacity:.5;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .choice-meta{
+      display:block;
+      font-size:.8rem;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .ending{
+      border-left:4px solid var(--accent);
+      padding-left:16px;
+      margin-top:18px;
+    }
+
+    .ending.success{border-color:var(--success)}
+    .ending.failure{border-color:var(--danger)}
+
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:24px;
+    }
+
+    .ghost-btn{
+      border:1px solid rgba(255,255,255,.2);
+      background:transparent;
+      color:var(--muted);
+      padding:10px 16px;
+      border-radius:12px;
+      cursor:pointer;
+    }
+
+    footer{
+      padding:28px 0 48px;
+      text-align:center;
+      color:var(--muted);
+      font-size:.9rem;
+    }
   </style>
 </head>
 <body>
-  <!-- Topbar -->
   <header>
     <div class="container nav">
-      <a class="brand" href="#top" aria-label="Inicio">
-        <div class="logo" aria-hidden="true"></div>
-        <span>Medicina & Esoterismo</span>
-      </a>
-      <nav aria-label="Principal">
-        <a href="#servicios">Servicios</a>
-        <a href="#metodo">Método</a>
-        <a href="#sobre-mi">Sobre mí</a>
-        <a href="#contacto">Contacto</a>
-      </nav>
+      <div class="brand">
+        <span>Echoes of the Relay</span>
+      </div>
+      <div class="tagline">A text-based RPG of hard choices and signal storms.</div>
     </div>
   </header>
 
-  <!-- Hero -->
-  <main id="top" class="hero">
-    <div class="container">
-      <div class="hero-card">
-        <span class="eyebrow">Entre la ciencia y el misterio</span>
-        <h1>Consulta híbrida: clínica + simbolismo</h1>
-        <p class="sub">Un espacio donde el diagnóstico médico se une al lenguaje de los símbolos. Cuerpo, mente y espíritu dialogan en busca de equilibrio, combinando evidencia y ritual como rutas hacia una salud integral.</p>
-        <div class="cta-row">
-          <a class="cta" href="https://wa.me/5210000000000" target="_blank" rel="noopener">Agenda tu consulta</a>
-          <a class="cta secondary" href="#servicios">Ver servicios</a>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- Servicios -->
-  <section id="servicios">
-    <div class="container">
-      <span class="kicker">Servicios</span>
-      <h2>Lo clínico y lo simbólico en diálogo</h2>
-      <div class="grid cols-3" style="margin-top:18px">
-        <div class="card">
-          <h3>Consulta médica integral</h3>
-          <p>Evaluación clínica basada en evidencia: historia, exploración dirigida y plan terapéutico. Salud mental con enfoque respetuoso y práctico.</p>
-          <span class="pill">Basado en evidencia</span>
-        </div>
-        <div class="card">
-          <h3>Tarot & arquetipos</h3>
-          <p>Lecturas como espejos del proceso interno. No predicción: reflexión guiada para tomar decisiones con mayor claridad.</p>
-          <span class="pill">Enfoque no determinista</span>
-        </div>
-        <div class="card">
-          <h3>Ritual minimalista</h3>
-          <p>Prácticas simbólicas simples para anclar hábitos, cerrar ciclos o iniciar procesos de cambio, sin dogmas.</p>
-          <span class="pill">Simbología práctica</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Método -->
-  <section id="metodo">
-    <div class="container grid cols-2">
+  <main class="container">
+    <section class="hero">
       <div>
-        <span class="kicker">Método</span>
-        <h2>Puente entre evidencia y sentido</h2>
-        <p>El objetivo no es reemplazar la medicina por lo esotérico, sino tender un puente. Donde una exploración clínica convive con una lectura simbólica, y cada herramienta aporta a comprender mejor a la persona completa.</p>
-        <ul class="list">
-          <li><span class="dot"></span><span>Evaluación clínica clara, con lenguaje sencillo y planes accionables.</span></li>
-          <li><span class="dot"></span><span>Herramientas simbólicas como metáforas vivas para el cambio.</span></li>
-          <li><span class="dot"></span><span>Ética y límites: sin promesas mágicas ni abandono del criterio médico.</span></li>
+        <h1>Carry the last signal through the wasteland.</h1>
+        <p>
+          The Relay Tower is failing. You are the courier who must decide who hears the final broadcast:
+          the settlers, the raiders, or nobody at all. Choose carefully—every decision reshapes your fate.
+        </p>
+        <div class="name-card">
+          <label for="player-name">Courier Callsign</label>
+          <input class="name-input" id="player-name" type="text" maxlength="18" placeholder="Enter a name (optional)" />
+          <button class="choice-btn" id="save-name" type="button">Lock in callsign</button>
+        </div>
+        <div class="panel stats" aria-live="polite">
+          <div class="stat-card">
+            <span>Resolve</span>
+            <strong id="stat-resolve">3</strong>
+          </div>
+          <div class="stat-card">
+            <span>Supply</span>
+            <strong id="stat-supply">3</strong>
+          </div>
+          <div class="stat-card">
+            <span>Trust</span>
+            <strong id="stat-trust">2</strong>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>How to Play</h2>
+        <p>
+          Read the scene, then select a choice. Stats shift with your actions. Reach a finale to unlock one
+          of the endings. Use the log to review your journey.
+        </p>
+        <ul>
+          <li>Resolve keeps you steady in storms.</li>
+          <li>Supply keeps you alive in the dust.</li>
+          <li>Trust shapes who stands with you.</li>
         </ul>
       </div>
-      <div class="card">
-        <h3 style="margin-top:0">Manifiesto breve</h3>
-        <p class="muted">La medicina cura la carne; el simbolismo sana el sentido. Ambas son rutas hacia una misma meta: habitar el cuerpo con comprensión.</p>
-        <div class="spacer"></div>
-        <p class="muted">Entre la duda cínica y la fe ciega, elegimos la curiosidad informada.</p>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Sobre mí -->
-  <section id="sobre-mi">
-    <div class="container grid cols-2">
-      <div>
-        <span class="kicker">Quién soy</span>
-        <h2>Médico general + explorador simbólico</h2>
-        <p>Médico con práctica clínica y enfoque en salud mental. Intereso integrar arquetipos, rituales sencillos y lectura simbólica como herramientas de autoconocimiento que acompañen —nunca sustituyan— el cuidado médico.</p>
+    <section class="story-panel" aria-live="polite">
+      <div class="story-title">
+        <div>
+          <div class="chapter" id="chapter-label">Chapter I</div>
+          <h2 id="scene-title" style="margin:6px 0 0">The Failing Beacon</h2>
+        </div>
+        <div class="tagline" id="scene-location">Relay Tower Outskirts</div>
       </div>
-      <div class="card">
-        <p class="muted"><strong>Nota:</strong> Este servicio no reemplaza urgencias ni manejo hospitalario. Se sugiere consulta presencial cuando la situación lo requiera.</p>
+      <div class="story-text" id="scene-text"></div>
+      <div class="choices" id="choices"></div>
+      <div class="controls">
+        <button class="ghost-btn" id="reset">Restart Journey</button>
+        <button class="ghost-btn" id="log-toggle">Toggle Journey Log</button>
       </div>
-    </div>
-  </section>
+      <div class="ending" id="ending" hidden></div>
+      <div class="panel" id="log" style="margin-top:18px" hidden>
+        <h3>Journey Log</h3>
+        <ol id="log-list" style="color:var(--muted); line-height:1.6; padding-left:20px"></ol>
+      </div>
+    </section>
+  </main>
 
-  <!-- Contacto -->
-  <section id="contacto">
-    <div class="container center">
-      <span class="kicker">Contacto</span>
-      <h2>Agenda o pregunta lo que necesites</h2>
-      <p class="muted">Elige el canal que prefieras. Respondo habitualmente en 24–48 h.</p>
-      <div class="cta-row" style="margin-top:14px">
-        <a class="cta" href="https://wa.me/5210000000000" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="cta secondary" href="mailto:tu.correo@ejemplo.com">Correo</a>
-      </div>
-      <p class="muted" style="margin-top:18px">Añade tu horario disponible y un breve motivo de consulta.</p>
-    </div>
-  </section>
-
-  <!-- Footer -->
   <footer>
-    <div class="container foot">
-      <div class="small">© <span id="y"></span> Medicina & Esoterismo</div>
-      <div class="small">Hecho con calma y curiosidad</div>
-    </div>
+    Made for a quiet night of choices and echoes.
   </footer>
 
   <script>
-    // Año dinámico
-    document.getElementById('y').textContent = new Date().getFullYear();
+    const state = {
+      resolve: 3,
+      supply: 3,
+      trust: 2,
+      scene: "start",
+      log: [],
+      name: "Courier"
+    };
+
+    const scenes = {
+      start: {
+        title: "The Failing Beacon",
+        chapter: "Chapter I",
+        location: "Relay Tower Outskirts",
+        text: "The tower sputters behind you, coughing sparks into the ash. The final broadcast can still be sent—if {name} can reach the uplink console before the storm closes in. A caravan of settlers begs for the message. A raider envoy wants it for themselves.",
+        choices: [
+          {
+            text: "Promise the settlers the signal and accept their guide.",
+            meta: "Trust +1, Supply -1",
+            effects: { trust: 1, supply: -1 },
+            next: "settlerTrail"
+          },
+          {
+            text: "Meet the raider envoy in secret to trade for fuel.",
+            meta: "Supply +1, Trust -1",
+            effects: { supply: 1, trust: -1 },
+            next: "raiderParley"
+          },
+          {
+            text: "Go alone and fast, trusting your instincts.",
+            meta: "Resolve +1",
+            effects: { resolve: 1 },
+            next: "loneRun"
+          }
+        ]
+      },
+      settlerTrail: {
+        title: "Dust-Worn Caravan",
+        chapter: "Chapter II",
+        location: "Cracked Highway",
+        text: "The settlers share water and a battered map. They ask {name} for a promise: deliver the warning so their families can flee. A storm wall rises on the horizon, hungry and loud.",
+        choices: [
+          {
+            text: "Detour to rescue a trapped scout in the storm belt.",
+            meta: "Resolve +1, Supply -1",
+            effects: { resolve: 1, supply: -1 },
+            next: "rescueScout"
+          },
+          {
+            text: "Stay on course and keep your promise to the caravan.",
+            meta: "Trust +1",
+            effects: { trust: 1 },
+            next: "uplinkGate"
+          }
+        ]
+      },
+      raiderParley: {
+        title: "The Ash Market",
+        chapter: "Chapter II",
+        location: "Collapsed Metro",
+        text: "The raider envoy arrives with fuel cells and a smile that doesn't reach their eyes. They want the signal redirected to their warband, hoping to lure rivals into a trap.",
+        choices: [
+          {
+            text: "Take the fuel, but plan to double-cross them later.",
+            meta: "Supply +2, Trust -1",
+            effects: { supply: 2, trust: -1 },
+            next: "doubleCross"
+          },
+          {
+            text: "Refuse the deal and warn the settlers instead.",
+            meta: "Resolve +1, Trust +1",
+            effects: { resolve: 1, trust: 1 },
+            next: "uplinkGate"
+          }
+        ]
+      },
+      loneRun: {
+        title: "Silent Sprint",
+        chapter: "Chapter II",
+        location: "Salt Flats",
+        text: "{name} sprints the flats under a blood-red sky. With no escorts, the storm bites hard. The uplink console glows in the distance, flickering like a heartbeat.",
+        choices: [
+          {
+            text: "Push through the storm without shelter.",
+            meta: "Resolve +1, Supply -1",
+            effects: { resolve: 1, supply: -1 },
+            next: "uplinkGate"
+          },
+          {
+            text: "Take shelter in a wrecked tram, losing time.",
+            meta: "Supply +1",
+            effects: { supply: 1 },
+            next: "stormShelter"
+          }
+        ]
+      },
+      rescueScout: {
+        title: "The Storm Belt",
+        chapter: "Chapter III",
+        location: "Glass Ridge",
+        text: "{name} hauls the scout from a ravine as lightning scorches the ridge. The delay is costly, but the settlers see your courage. The storm is almost on top of you.",
+        choices: [
+          {
+            text: "Carry the scout to the uplink even if you collapse.",
+            meta: "Resolve +1, Trust +1",
+            effects: { resolve: 1, trust: 1 },
+            next: "uplinkGate"
+          },
+          {
+            text: "Send the scout ahead, while you distract the raiders.",
+            meta: "Resolve -1, Trust +1",
+            effects: { resolve: -1, trust: 1 },
+            next: "ambush"
+          }
+        ]
+      },
+      stormShelter: {
+        title: "Echoes in the Tram",
+        chapter: "Chapter III",
+        location: "Derelict Transit",
+        text: "In the tram, {name} finds a hidden cache of supplies—but also a busted transmitter from an old courier. Their final log whispers a warning: the uplink is compromised.",
+        choices: [
+          {
+            text: "Salvage the cache and continue.",
+            meta: "Supply +2",
+            effects: { supply: 2 },
+            next: "uplinkGate"
+          },
+          {
+            text: "Broadcast the warning now, from the tram.",
+            meta: "Resolve -1, Trust +1",
+            effects: { resolve: -1, trust: 1 },
+            next: "endingTram"
+          }
+        ]
+      },
+      doubleCross: {
+        title: "Web of Ash",
+        chapter: "Chapter III",
+        location: "Raider Camp",
+        text: "{name} pockets the fuel but the conscience burns. The raiders expect you to follow their order. Settlers trail your path, depending on your word.",
+        choices: [
+          {
+            text: "Signal the settlers anyway, risking a fight.",
+            meta: "Trust +2, Supply -1",
+            effects: { trust: 2, supply: -1 },
+            next: "uplinkGate"
+          },
+          {
+            text: "Follow the raider plan to survive another day.",
+            meta: "Resolve -1, Supply +1",
+            effects: { resolve: -1, supply: 1 },
+            next: "endingRaider"
+          }
+        ]
+      },
+      ambush: {
+        title: "Thunder Ambush",
+        chapter: "Chapter IV",
+        location: "Broken Overpass",
+        text: "{name} draws the raiders into the storm's edge. The scout and settlers can reach the uplink, but you're battered. The storm is here.",
+        choices: [
+          {
+            text: "Make a final stand so the message goes through.",
+            meta: "Resolve +1",
+            effects: { resolve: 1 },
+            next: "endingSacrifice"
+          },
+          {
+            text: "Retreat and race them to the uplink.",
+            meta: "Resolve -1, Supply -1",
+            effects: { resolve: -1, supply: -1 },
+            next: "uplinkGate"
+          }
+        ]
+      },
+      uplinkGate: {
+        title: "The Uplink Gate",
+        chapter: "Chapter IV",
+        location: "Signal Spire",
+        text: "The console hums with power. {name} can send the broadcast to the settlements, redirect it to the raiders, or shut the network down entirely. Supplies and allies determine what happens next.",
+        choices: [
+          {
+            text: "Send the warning to the settlements.",
+            meta: "Requires Trust 3+",
+            requirement: { trust: 3 },
+            next: "endingSettler"
+          },
+          {
+            text: "Redirect the signal to the raiders' frequencies.",
+            meta: "Requires Supply 4+",
+            requirement: { supply: 4 },
+            next: "endingRaider"
+          },
+          {
+            text: "Shut the network down to prevent any misuse.",
+            meta: "Requires Resolve 4+",
+            requirement: { resolve: 4 },
+            next: "endingSilent"
+          }
+        ]
+      },
+      endingSettler: {
+        ending: true,
+        title: "Ending: The Safe Road",
+        chapter: "Finale",
+        location: "Signal Spire",
+        text: "{name}'s message cuts through the storm. The settlements evacuate in time, following the warning beacon. They will remember the courier who kept their promise.",
+        tone: "success"
+      },
+      endingRaider: {
+        ending: true,
+        title: "Ending: The Raider's Claim",
+        chapter: "Finale",
+        location: "Signal Spire",
+        text: "The raiders seize the advantage, swarming the wastes with the redirected signal. {name} lives, but the price is steep: the wasteland whispers your name with fear.",
+        tone: "failure"
+      },
+      endingSilent: {
+        ending: true,
+        title: "Ending: The Quiet Horizon",
+        chapter: "Finale",
+        location: "Signal Spire",
+        text: "{name} kills the uplink. No one hears the final broadcast. The storm consumes the relay, and the wasteland enters a new silence shaped by resolve.",
+        tone: "success"
+      },
+      endingTram: {
+        ending: true,
+        title: "Ending: The Local Signal",
+        chapter: "Finale",
+        location: "Derelict Transit",
+        text: "{name}'s warning reaches only those near the tram. A small cluster survives, but the wider wastes never hear the relay's last echo.",
+        tone: "failure"
+      },
+      endingSacrifice: {
+        ending: true,
+        title: "Ending: The Last Stand",
+        chapter: "Finale",
+        location: "Broken Overpass",
+        text: "{name} holds the line as the storm breaks. The message rides the sacrifice. Stories of the courier become legend among the settlers.",
+        tone: "success"
+      }
+    };
+
+    const statEls = {
+      resolve: document.getElementById("stat-resolve"),
+      supply: document.getElementById("stat-supply"),
+      trust: document.getElementById("stat-trust")
+    };
+
+    const chapterLabel = document.getElementById("chapter-label");
+    const sceneTitle = document.getElementById("scene-title");
+    const sceneLocation = document.getElementById("scene-location");
+    const sceneText = document.getElementById("scene-text");
+    const choicesEl = document.getElementById("choices");
+    const endingEl = document.getElementById("ending");
+    const logEl = document.getElementById("log");
+    const logList = document.getElementById("log-list");
+
+    function updateStats() {
+      statEls.resolve.textContent = state.resolve;
+      statEls.supply.textContent = state.supply;
+      statEls.trust.textContent = state.trust;
+    }
+
+    function meetsRequirement(requirement = {}) {
+      return Object.entries(requirement).every(([key, value]) => state[key] >= value);
+    }
+
+    function logEntry(text) {
+      state.log.push(text);
+      logList.innerHTML = state.log.map(item => `<li>${item}</li>`).join("");
+    }
+
+    function formatText(text) {
+      return text.replaceAll("{name}", state.name);
+    }
+
+    function renderScene() {
+      const scene = scenes[state.scene];
+      if (!scene) return;
+
+      chapterLabel.textContent = scene.chapter;
+      sceneTitle.textContent = scene.title;
+      sceneLocation.textContent = scene.location;
+      sceneText.textContent = formatText(scene.text);
+
+      choicesEl.innerHTML = "";
+      endingEl.hidden = true;
+
+      if (scene.ending) {
+        endingEl.hidden = false;
+        endingEl.className = `ending ${scene.tone}`;
+        endingEl.innerHTML = `
+          <strong>${scene.title}</strong>
+          <p>${formatText(scene.text)}</p>
+          <p><em>Final stats — Resolve: ${state.resolve}, Supply: ${state.supply}, Trust: ${state.trust}.</em></p>
+        `;
+        choicesEl.innerHTML = "<em>The journey ends here. Restart to explore another ending.</em>";
+        return;
+      }
+
+      scene.choices.forEach(choice => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice-btn";
+        const disabled = choice.requirement && !meetsRequirement(choice.requirement);
+        button.disabled = disabled;
+        button.innerHTML = `${choice.text}<span class="choice-meta">${choice.meta}${disabled ? " — requirement not met" : ""}</span>`;
+        button.addEventListener("click", () => selectChoice(choice));
+        choicesEl.appendChild(button);
+      });
+    }
+
+    function selectChoice(choice) {
+      Object.entries(choice.effects || {}).forEach(([key, value]) => {
+        state[key] = Math.max(0, state[key] + value);
+      });
+      logEntry(choice.text);
+      state.scene = choice.next;
+      updateStats();
+      renderScene();
+    }
+
+    document.getElementById("reset").addEventListener("click", () => {
+      state.resolve = 3;
+      state.supply = 3;
+      state.trust = 2;
+      state.scene = "start";
+      state.log = [];
+      logList.innerHTML = "";
+      updateStats();
+      renderScene();
+    });
+
+    document.getElementById("save-name").addEventListener("click", () => {
+      const input = document.getElementById("player-name");
+      const trimmed = input.value.trim();
+      state.name = trimmed.length ? trimmed : "Courier";
+      input.value = state.name;
+      renderScene();
+    });
+
+    document.getElementById("log-toggle").addEventListener("click", () => {
+      logEl.hidden = !logEl.hidden;
+    });
+
+    updateStats();
+    renderScene();
   </script>
 </body>
 </html>
